@@ -1,0 +1,1443 @@
+<!DOCTYPE html>
+<html lang="uk" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Добрий Вогник PRO - Інженерна енциклопедія камінної справи</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            sidebar: '#141518',
+            sidebarHover: '#1F2127',
+            fire: {
+              500: '#E86A24',
+              600: '#D15816',
+              400: '#F59E0B',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Кастомний скролбар для інженерного інтерфейсу */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(232, 106, 36, 0.7); }
+
+    /* Інтерактивні точки на інженерних SVG-кресленнях */
+    .svg-hotspot {
+      cursor: pointer;
+      transition: transform 0.2s ease, filter 0.2s ease;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    .svg-hotspot:hover {
+      transform: scale(1.18);
+      filter: drop-shadow(0 0 6px rgba(232, 106, 36, 0.8));
+    }
+    .svg-hotspot.active circle.outer-ring {
+      stroke: #F59E0B;
+      stroke-width: 3;
+    }
+    .blueprint-grid {
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.12) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.12) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-[#0F1115] dark:text-slate-100 font-sans antialiased selection:bg-fire-500 selection:text-white">
+
+  <!-- Мобільна підкладка для бічного меню -->
+  <div id="mobileOverlay" class="fixed inset-0 bg-black/60 z-40 hidden lg:hidden backdrop-blur-xs transition-opacity" onclick="toggleSidebar(false)"></div>
+
+  <!-- Бічна навігаційна панель (Графіт #141518) -->
+  <aside id="sidebar" class="fixed top-0 left-0 z-50 h-screen w-72 bg-sidebar text-slate-200 flex flex-col border-r border-white/10 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out">
+    <!-- Бренд -->
+    <div class="p-5 border-b border-white/10 flex items-center justify-between">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="navigateTo('sec-1')">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-fire-500 to-fire-400 flex items-center justify-center shadow-lg shadow-fire-500/20 shrink-0">
+          <svg class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.879 16.121A3 3 0 1012.015 11L11 14H9c0 .768.293 1.536.879 2.121z" />
+          </svg>
+        </div>
+        <div>
+          <div class="font-bold text-white tracking-tight leading-tight text-base">Добрий Вогник <span class="text-fire-400">PRO</span></div>
+          <div class="text-[11px] text-slate-400 font-mono uppercase tracking-wider mt-0.5">Інженерна база v2.4</div>
+        </div>
+      </div>
+      <button onclick="toggleSidebar(false)" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10" aria-label="Закрити меню">
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <!-- Навігація по 10 розділах -->
+    <nav id="sidebarNav" class="flex-1 overflow-y-auto py-3 px-3 space-y-1">
+      <!-- Генерується через JS -->
+    </nav>
+
+    <!-- Футер бічної панелі -->
+    <div class="p-4 border-t border-white/10 bg-black/20">
+      <div class="flex items-center justify-between text-xs text-slate-400">
+        <span>Стандарт проєктування</span>
+        <span class="font-mono text-fire-400">ДБН / EN</span>
+      </div>
+      <div class="mt-2 text-[11px] text-slate-500 leading-relaxed">
+        Внутрішня база знань для інженерів-проєктувальників та монтажників.
+      </div>
+    </div>
+  </aside>
+
+  <!-- Основний контейнер -->
+  <div class="lg:pl-72 min-h-screen flex flex-col">
+
+    <!-- Верхня шапка (Sticky) -->
+    <header class="sticky top-0 z-30 bg-white/90 dark:bg-[#141518]/90 backdrop-blur-md border-b border-slate-200 dark:border-white/10 px-4 sm:px-6 py-3">
+      <div class="max-w-6xl mx-auto flex items-center justify-between gap-3">
+        <!-- Ліва частина: бургер + живий пошук -->
+        <div class="flex items-center gap-3 flex-1 max-w-xl relative">
+          <button onclick="toggleSidebar(true)" class="lg:hidden p-2 rounded-xl bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-white/20" aria-label="Відкрити меню">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+
+          <div class="relative flex-1">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+            </svg>
+            <input
+              id="globalSearch"
+              type="text"
+              placeholder="Пошук: AISI 316L, декомпресійна камера, Hoxter, Skalp..."
+              autocomplete="off"
+              class="w-full pl-10 pr-9 py-2 text-sm rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-fire-500/50 focus:border-fire-500 transition-all text-slate-800 dark:text-slate-100 placeholder:text-slate-400"
+            />
+            <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+
+            <!-- Випадаючий список результатів пошуку -->
+            <div id="searchResults" class="hidden absolute left-0 right-0 top-full mt-2 bg-white dark:bg-[#1B1D22] border border-slate-200 dark:border-white/10 rounded-xl shadow-2xl max-h-96 overflow-y-auto z-50 divide-y divide-slate-100 dark:divide-white/5">
+            </div>
+          </div>
+        </div>
+
+        <!-- Права частина: швидкі переходи + перемикач теми -->
+        <div class="flex items-center gap-2">
+          <button onclick="navigateTo('sec-4')" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl bg-fire-500/10 text-fire-600 dark:text-fire-400 hover:bg-fire-500/20 border border-fire-500/20 transition-colors">
+            <span>📐</span>
+            <span>Калькулятори</span>
+          </button>
+          <button onclick="navigateTo('sec-5')" class="hidden md:inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-white/10 border border-slate-200 dark:border-white/10 transition-colors">
+            <span>✅</span>
+            <span>Чек-лист</span>
+          </button>
+          <button id="themeToggle" onclick="toggleTheme()" class="p-2 rounded-xl bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-white/10 border border-slate-200 dark:border-white/10 transition-colors" title="Перемкнути тему">
+            <svg id="iconSun" class="w-4 h-4 hidden dark:block text-fire-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+            <svg id="iconMoon" class="w-4 h-4 block dark:hidden text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Контентна область -->
+    <main id="mainContent" class="flex-1 px-4 sm:px-6 lg:px-8 py-6 sm:py-8 max-w-6xl w-full mx-auto">
+      <!-- Динамічний контент активного розділу -->
+    </main>
+
+    <!-- Футер сторінки -->
+    <footer class="border-t border-slate-200 dark:border-white/10 py-5 px-6 text-center text-xs text-slate-500 dark:text-slate-400">
+      <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+        <span>Добрий Вогник PRO: Інженерна енциклопедія камінної справи</span>
+        <span class="font-mono">Усі розрахунки мають довідковий характер і перевіряються проєктувальником на об'єкті</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Toast-сповіщення -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-sidebar text-white px-4 py-3 rounded-xl shadow-2xl border border-white/10 flex items-center gap-2.5 text-sm font-medium pointer-events-none">
+    <span class="w-2 h-2 rounded-full bg-fire-500"></span>
+    <span id="toastText">Повідомлення</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. БАЗА ДАНИХ ТА КОНФІГУРАЦІЯ РОЗДІЛІВ
+    // =========================================================================
+
+    const SECTIONS = [
+      { id: 'sec-1', num: '01', icon: '🔥', title: 'Типи камінів та конструкції', short: 'Типи камінів' },
+      { id: 'sec-2', num: '02', icon: '🧱', title: 'Топки та виробники', short: 'Топки та бренди' },
+      { id: 'sec-3', num: '03', icon: '🌬️', title: 'Димоходи та вентиляція', short: 'Димоходи та приплив' },
+      { id: 'sec-4', num: '04', icon: '📐', title: 'Технічні розрахунки', short: 'Калькулятори' },
+      { id: 'sec-5', num: '05', icon: '🏠', title: 'Проєктування та монтаж', short: 'Монтаж і чек-лист' },
+      { id: 'sec-6', num: '06', icon: '🪨', title: 'Облицювання та матеріали', short: 'Матеріали' },
+      { id: 'sec-7', num: '07', icon: '📋', title: 'Нормативи й вимоги безпеки', short: 'Нормативи ДБН/EN' },
+      { id: 'sec-8', num: '08', icon: '🖥️', title: 'SketchUp та LayOut', short: 'SketchUp / LayOut' },
+      { id: 'sec-9', num: '09', icon: '📸', title: 'Вузли, креслення, приклади', short: 'SVG-креслення' },
+      { id: 'sec-10', num: '10', icon: '💡', title: 'Ідеї та власні напрацювання', short: 'Нотатки майстра' },
+    ];
+
+    // Дані для Розділу 1: Порівняльна таблиця типів камінів
+    const FIREPLACE_TYPES = [
+      {
+        type: 'Конвекційний (повітряний)',
+        efficiency: '75 - 85%',
+        inertia: 'Низька (швидкий прогрів за 15-20 хв)',
+        pros: 'Швидке нагрівання приміщення, можливість розведення тепла (РГП) по кімнатах, помірний бюджет, мала вага конструкції.',
+        cons: 'Швидко остигає після прогорання дров, активна циркуляція повітря піднімає пил, можливий перегрів малих кімнат.',
+        usage: 'Дачі, будинки з періодичним проживанням, резервне опалення, сучасні інтер\'єри з панорамним склом.'
+      },
+      {
+        type: 'Теплоакумуляційний (гіпокауст, шамотні кільця/канали)',
+        efficiency: '82 - 90%',
+        inertia: 'Висока (віддача тепла 8 - 16 годин)',
+        pros: 'М\'яке променисте тепло (комфортний мікроклімат), відсутність перегріву, мінімальна кількість пилу, економія дров.',
+        cons: 'Висока вартість, велика маса (800 - 2500 кг, потрібен фундамент), повільний вихід на робочий режим (1.5 - 3 год).',
+        usage: 'Енергоефективні будинки для постійного проживання, об\'єкти з високими вимогами до якості тепла.'
+      },
+      {
+        type: 'З водяним контуром',
+        efficiency: '80 - 88%',
+        inertia: 'Середня / Висока (з буферною ємністю)',
+        pros: 'Інтеграція в систему радіаторів і теплої підлоги, нагрів ГВП, повноцінна заміна твердопаливного котла.',
+        cons: 'Залежність від електроенергії (насоси, автоматика, ДБЖ), складна обв\'язка, ризик закипання без групи безпеки.',
+        usage: 'Будинки площею 120 - 250 м², де камін планується як основне або потужне допоміжне джерело тепла.'
+      },
+      {
+        type: 'Відкритий камін',
+        efficiency: '10 - 20%',
+        inertia: 'Дуже низька',
+        pros: 'Живий контакт із вогнем, запах диму, автентична естетика, простота експлуатації в літніх зонах.',
+        cons: 'Величезна витрата повітря (потрібен потужний приплив), висока пожежна небезпека, низький ККД, витягує тепло з кімнати.',
+        usage: 'Альтанки, барбекю-зони, декоративні проєкти, де опалення не є метою.'
+      }
+    ];
+
+    // Дані для Розділу 2: Каталог брендів топок
+    const BRANDS_DATA = [
+      { name: 'Гаврилів і Сини', country: 'Україна', tier: 'Середній', body: 'Сталь + шамот', notes: 'Надійна сталь 4 мм, гарна герметичність. Важливо перевіряти геометрію дверцят перед фінальною обшивкою. Оптимально ціна/якість для конвекції.' },
+      { name: 'SAVEN', country: 'Україна', tier: 'Середній', body: 'Сталь + шамот (35 мм)', notes: 'Товстий шамот, подвійний дефлектор, продуманий профіль дверцят. Зручні регульовані ніжки, хороша система чистого скла.' },
+      { name: 'Kratki', country: 'Польща', tier: 'Бюджет', body: 'Сталь + Termotec / Чавун', notes: 'Широка лінійка (Nadia, Lucy, MBM). У бюджетних серіях менша герметичність; для серії PRO потрібен точний розрахунок припливу.' },
+      { name: 'Invicta', country: 'Франція', tier: 'Бюджет', body: 'Чавун', notes: 'Класичні чавунні топки без герметичного підводу зовнішнього повітря у базових моделях. Не підходять для будинків із рекуперацією.' },
+      { name: 'Romotop', country: 'Чехія', tier: 'Середній', body: 'Сталь + шамот', notes: 'Висока культура виробництва, плавний хід гільйотини, фірмові акумуляційні комплекти Mammoth. Точна регуляція горіння одним важелем.' },
+      { name: 'Austroflamm', country: 'Австрія', tier: 'Преміум', body: 'Сталь + Keramott', notes: 'Фірмове футерування Keramott швидко самоочищується. Потужна акумуляція HMS (Heat Memory System). Вимагає сухих дров до 15-18% вологості.' },
+      { name: 'Hoxter', country: 'Чехія / Німеччина', tier: 'Преміум', body: 'Сталь + важкий шамот', notes: 'Еталон для теплоакумуляційних та водяних систем. Подвійне скління, висока герметичність, розбірна конструкція для зручного сервісу.' },
+      { name: 'Brunner', country: 'Німеччина', tier: 'Преміум', body: 'Сталь / Чавун + шамот', notes: 'Найвищий інженерний клас, автоматика горіння EAS. Можливість підключення керамічних димообертів (KMS). Потребує сертифікованого монтажу.' }
+    ];
+
+    // Дані для Розділу 3: Марки нержавіючої сталі
+    const STEEL_GRADES = [
+      { grade: 'AISI 304', temp: 'до 450 °C', acid: 'Середня', thick: '0.5 - 0.8 мм', usage: 'Вентиляційні канали, зовнішній кожух сендвіч-димоходу, неагресивні умови. Не рекомендується для основної гільзи каміна.' },
+      { grade: 'AISI 321', temp: 'до 600 - 750 °C', acid: 'Висока (титан у складі)', thick: '0.8 - 1.0 мм', usage: 'Оптимальний стандарт для дров\'яних камінів, топок, печей та бань. Стійка до міжкристалічної корозії та термоударів.' },
+      { grade: 'AISI 316L', temp: 'до 600 °C', acid: 'Максимальна (молібден)', thick: '0.6 - 1.0 мм', usage: 'Газові та конденсаційні котли, пелетні котли, каміни з водяним контуром, де утворюється агресивний кислотний конденсат.' },
+      { grade: 'AISI 309', temp: 'до 1000 °C', acid: 'Висока (жаростійка)', thick: '0.8 - 1.0 мм', usage: 'Високотемпературні банні печі, стартові ділянки димоходу біля патрубка топки, промислові теплогенератори.' }
+    ];
+
+    // Дані для Розділу 5: Чек-лист монтажника
+    const CHECKLIST_ITEMS = [
+      { id: 'chk-1', stage: 'Підготовка', text: 'Перевірка несучої здатності фундаменту або перекриття (для систем > 500 кг обов\'язковий розрахунок конструктора).' },
+      { id: 'chk-2', stage: 'Підготовка', text: 'Перевірка наявності та прохідності каналу припливу зовнішнього повітря (Ø100-150 мм), встановлення дросельної заслінки з ущільнювачем.' },
+      { id: 'chk-3', stage: 'Димохід', text: 'Відеоінспекція або ревізія існуючого димоходу, перевірка тяги, відповідність діаметра патрубку топки (без звуження).' },
+      { id: 'chk-4', stage: 'Пожежна безпека', text: 'Дотримання протипожежних відступів від горючих стін, дерев\'яних балок та комунікацій; ізоляція примикання силікатом кальцію.' },
+      { id: 'chk-5', stage: 'Монтаж топки', text: 'Виставлення топки по рівню, герметичне підключення димохідної труби (по конденсату), перевірка роботи механізму дверцят / гільйотини.' },
+      { id: 'chk-6', stage: 'Конструкція короба', text: 'Влаштування обов\'язкової декомпресійної камери (висота 300-400 мм) із горизонтальною відсічкою та окремими вентиляційними решітками.' },
+      { id: 'chk-7', stage: 'Облицювання', text: 'Залишено компенсаційні температурні зазори 3 - 5 мм навколо металевої рами топки (заборонено жорстке спирання каменю на метал).' },
+      { id: 'chk-8', stage: 'Здача об\'єкта', text: 'Проведено перший технологічний розпал (мала закладка 1-2 кг сухих дров), перевірено герметичність стиків та роботу конвекції.' }
+    ];
+
+    // Дані для Розділу 6: Облицювання та матеріали
+    const MATERIALS_DATA = [
+      { name: 'Силікат кальцію (SkamoEnclosure / Super Isol)', maxTemp: '1000 - 1100 °C', density: '225 - 245 кг/м³', role: 'Конструкційна теплоізоляція короба', glue: 'Спеціальний клей Isol Kleber / SkamoGlue + високотемпературна ґрунтовка (проти пилу).' },
+      { name: 'Шамотні плити (Rath, Wolfshoher)', maxTemp: '1200 - 1300 °C', density: '1850 - 2200 кг/м³', role: 'Теплоакумуляційна оболонка, гіпокауст', glue: 'Гідравлічно-керамічний клей (Rath Universal Super, Ortner Haftmortel).' },
+      { name: 'Вермикулітові плити', maxTemp: '1100 °C', density: '600 - 800 кг/м³', role: 'Футерування камери згоряння, термоекрани', glue: 'Механічне кріплення або вогнетривкий клей до 1100 °C. Боїться прямого зволоження.' },
+      { name: 'Базальтова вата з фольгою (Fireroсk)', maxTemp: '600 - 750 °C', density: '80 - 100 кг/м³', role: 'Ізоляція проходів перекриттів (ППУ)', glue: 'УВАГА: Не використовувати всередині конвекційного короба (виділення пилу та випаровування сполучного при нагріві).' },
+      { name: 'Мармур / Травертин', maxTemp: 'до 120 °C (поверхня)', density: '2600 - 2700 кг/м³', role: 'Декоративне облицювання порталів', glue: 'Білий еластичний клей класу C2TE S1/S2 або термостійкий силікон. Обов\'язкова гідрофобізація.' },
+      { name: 'Граніт / Кварцит', maxTemp: 'до 150 °C (поверхня)', density: '2650 - 2800 кг/м³', role: 'Передтопкові плити, стільниці, полиці', glue: 'Еластичний клей C2TE S1. Висока стійкість до подряпин і забруднень.' },
+      { name: 'Керамограніт великоформатний', maxTemp: 'до 180 °C', density: '2400 кг/м³', role: 'Сучасні мінімалістичні короби', glue: 'Тільки високодеформативний клей класу C2TE S2 на армовану термостійку сітку.' },
+      { name: 'Стара польська / австрійська цегла', maxTemp: 'до 600 °C', density: '1700 - 1900 кг/м³', role: 'Автентичні портали, рустикальні печі', glue: 'Пічна глиняно-шамотна суміш або термостійкий мурувальний розчин. Обов\'язкова очистка та просочення від висолів.' }
+    ];
+
+    // Дані для Розділу 9: Інтерактивні вузли SVG-креслень
+    const SVG_DIAGRAMS = {
+      box: {
+        title: 'Схема 1: Розріз конвекційного короба',
+        subtitle: 'Клікніть на пронумеровані інженерні вузли для перегляду технічних вимог',
+        nodes: {
+          1: { title: '1. Фундамент / посилена основа', desc: 'Основа під камін повинна витримувати навантаження конструкції (від 300 кг для конвекції). Перед топкою обов\'язковий негорючий передтопковий лист (мін. 500 мм вперед, 300 мм по боках).' },
+          2: { title: '2. Приплив зовнішнього повітря', desc: 'Канал Ø100-150 мм із вулиці або підпілля. Обов\'язково утеплюється (мін. 10-20 мм каучук/мінвата) для запобігання конденсату. Перед топкою ставиться герметична дросельна заслінка.' },
+          3: { title: '3. Нижня конвекційна решітка', desc: 'Забезпечує забір холодного повітря з приміщення. Мінімальна жива площа розраховується за формулою ~70 см² на 1 кВт номінальної потужності топки.' },
+          4: { title: '4. Камінна топка та зазори', desc: 'Топка встановлюється на регульованій сталевій рамі. Між металевим корпусом/рамою топки та облицюванням обов\'язково залишається компенсаційний зазор 3 - 5 мм.' },
+          5: { title: '5. Силікат кальцію (SkamoEnclosure)', desc: 'Негорючі теплоізоляційні плити товщиною 30 - 50 мм. Слугують одночасно несучим коробом і надійним термобар\'єром для прилеглої стіни.' },
+          6: { title: '6. Верхня конвекційна решітка', desc: 'Вихід нагрітого повітря в приміщення. Жива площа не менше ~100 см² на 1 кВт потужності топки. Розміщується нижче горизонтальної відсічки на 50-100 мм.' },
+          7: { title: '7. Декомпресійна камера та відсічка', desc: 'Обов\'язковий елемент безпеки! Горизонтальна перегородка із силікату кальцію відсікає гаряче повітря від стелі. Висота камери 300 - 400 мм, обов\'язкова вентиляція двома решітками (100-150 см²).' },
+          8: { title: '8. Підключення димоходу', desc: 'Виконується товстостінною сталевою трубою 2 мм або нержавійкою AISI 321 (1 мм). З\'єднання збираються по конденсату. Бажано уникати кутів 90° (краще 2×45°).' }
+        }
+      },
+      roof: {
+        title: 'Схема 2: Висота димоходу над коником даху',
+        subtitle: 'Вимоги ДБН В.2.5-20 щодо зони вітрового підпору',
+        nodes: {
+          1: { title: 'Зона A: Відстань до коника < 1.5 м', desc: 'Устя димоходу повинно підніматися не менше ніж на 500 мм (0.5 м) вище рівня коника даху. Це гарантує стабільну тягу без задування.' },
+          2: { title: 'Зона B: Відстань від 1.5 м до 3.0 м', desc: 'Устя димоходу розташовується не нижче рівня коника даху (на одному рівні з коником або вище).' },
+          3: { title: 'Зона C: Відстань > 3.0 м від коника', desc: 'Устя димоходу повинно бути не нижче уявної лінії, проведеної від коника даху вниз під кутом 10° до горизонту.' },
+          4: { title: 'Лінія 10° (зона вітрового підпору)', desc: 'Якщо труба закінчується нижче цієї лінії, при поривах вітру виникає зворотна тяга та задимлення приміщення.' }
+        }
+      },
+      ceiling: {
+        title: 'Схема 3: Прохід сендвіч-димоходу через дерев\'яне перекриття (ППУ)',
+        subtitle: 'Вузол підвищеної пожежної небезпеки: контроль відстаней та ізоляції',
+        nodes: {
+          1: { title: '1. Сендвіч-димохід (утеплений)', desc: 'Внутрішня труба AISI 321/309 (0.8-1.0 мм), утеплювач 30-50 мм (базальтове волокно або керамічна вата), зовнішній кожух. Стики труб усередині перекриття КАТЕГОРИЧНО ЗАБОРОНЕНІ.' },
+          2: { title: '2. Короб ППУ із силікату кальцію', desc: 'Жорсткий прохідний короб із плит силікату кальцію (30-50 мм), який ізолює дерев\'яні балки перекриття від теплового випромінювання.' },
+          3: { title: '3. Наповнення ППУ', desc: 'Внутрішній простір короба заповнюється негорючою кам\'яною ватою (Fireroсk) або керамічним волокном (Superwool) без щільного трамбування біля труби (щоб не було локального перегріву).' },
+          4: { title: '4. Безпечна відстань до дерева', desc: 'За нормами ДБН: мінімум 380 мм від внутрішньої димової труби до захищених дерев\'яних конструкцій та 500 мм до незахищених. Зменшення можливе лише при сертифікованому захисті силікатом кальцію.' }
+        }
+      }
+    };
+
+    // Стартові нотатки для Розділу 10
+    const DEFAULT_NOTES = [
+      {
+        id: 'note-1',
+        title: 'Ізоляція ТВ-ніші над каміном',
+        tag: 'Монтаж',
+        date: '2026-01-14',
+        content: 'Якщо замовник наполягає на розміщенні телевізора над каміном: обов\'язково заглиблюємо ТВ у нішу (мінімум 150-200 мм), робимо подвійний шар силікату кальцію (30+30 мм) з повітряним зазором, а верхні конвекційні решітки виводимо на бічні стінки короба, щоб потік гарячого повітря не бив у матрицю.'
+      },
+      {
+        id: 'note-2',
+        title: 'Компенсаційний зазор у цегляному облицюванні',
+        tag: 'Облицювання',
+        date: '2026-02-03',
+        content: 'При муруванні порталу зі старої польської цегли навколо сталевої топки завжди закладаємо керамічний шнур 5-6 мм по периметру рами. Це виключає появу тріщин у швах при тепловому розширенні металу та забезпечує акуратний візуальний стик.'
+      },
+      {
+        id: 'note-3',
+        title: 'Аудит 3D-проєкту перед закупівлею матеріалів',
+        tag: 'Проєктування',
+        date: '2026-02-19',
+        content: 'Перед фінальним замовленням топки та силікату кальцію перевіряємо в SketchUp: 1) чи пройде димохід повз крокви даху без зайвих відводів; 2) чи збігається вісь припливу з патрубком топки; 3) чи вистачає висоти для декомпресійної камери 350 мм.'
+      }
+    ];
+
+    // =========================================================================
+    // 2. СТАН ДОДАТКУ (STATE)
+    // =========================================================================
+    let currentSection = 'sec-1';
+    let currentBrandFilter = 'Всі';
+    let currentSvgTab = 'box';
+    let currentNoteFilter = 'Всі';
+
+    // Стан чек-листа з localStorage
+    let checklistState = JSON.parse(localStorage.getItem('dv_pro_checklist') || '{}');
+
+    // Стан нотаток з localStorage
+    let notesData = JSON.parse(localStorage.getItem('dv_pro_notes') || 'null');
+    if (!notesData || !Array.isArray(notesData)) {
+      notesData = [...DEFAULT_NOTES];
+      localStorage.setItem('dv_pro_notes', JSON.stringify(notesData));
+    }
+
+    // =========================================================================
+    // 3. ІНІЦІАЛІЗАЦІЯ ТА ТЕМА
+    // =========================================================================
+    function initApp() {
+      // Перевірка збереженої теми
+      const savedTheme = localStorage.getItem('dv_pro_theme');
+      if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+      }
+
+      renderSidebar();
+      renderSection(currentSection);
+      setupGlobalSearch();
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('dv_pro_theme', isDark ? 'dark' : 'light');
+    }
+
+    function toggleSidebar(show) {
+      const sidebar = document.getElementById('sidebar');
+      const overlay = document.getElementById('mobileOverlay');
+      if (show) {
+        sidebar.classList.remove('-translate-x-full');
+        overlay.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        overlay.classList.add('hidden');
+      }
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastText').textContent = message;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 2600);
+    }
+
+    // =========================================================================
+    // 4. НАВІГАЦІЯ ТА РЕНДЕР БІЧНОЇ ПАНЕЛІ
+    // =========================================================================
+    function renderSidebar() {
+      const nav = document.getElementById('sidebarNav');
+      nav.innerHTML = SECTIONS.map(sec => {
+        const active = sec.id === currentSection;
+        return `
+          <button
+            onclick="navigateTo('${sec.id}')"
+            class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-sm transition-all ${
+              active
+                ? 'bg-fire-500 text-white font-semibold shadow-md shadow-fire-500/20'
+                : 'text-slate-300 hover:bg-sidebarHover hover:text-white font-medium'
+            }"
+          >
+            <span class="text-base leading-none">${sec.icon}</span>
+            <span class="truncate flex-1">${sec.short}</span>
+            <span class="text-[10px] font-mono ${active ? 'text-white/80' : 'text-slate-500'}">${sec.num}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function navigateTo(sectionId) {
+      currentSection = sectionId;
+      renderSidebar();
+      renderSection(sectionId);
+      toggleSidebar(false);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // 5. ГЛОБАЛЬНИЙ ЖИВИЙ ПОШУК ПО ВСІХ 10 РОЗДІЛАХ
+    // =========================================================================
+    function buildSearchIndex() {
+      const items = [
+        // Розділ 1
+        ...FIREPLACE_TYPES.map(t => ({ sec: 'sec-1', secTitle: 'Типи камінів', title: t.type, snippet: `${t.efficiency}. ${t.pros}` })),
+        // Розділ 2
+        ...BRANDS_DATA.map(b => ({ sec: 'sec-2', secTitle: 'Топки та виробники', title: `${b.name} (${b.country}, ${b.tier})`, snippet: `${b.body}. ${b.notes}` })),
+        { sec: 'sec-2', secTitle: 'Топки та виробники', title: 'EcoDesign 2022, чисте скло, подача повітря', snippet: 'Європейський стандарт екологічності, ККД понад 75%, герметична подача повітря з вулиці.' },
+        // Розділ 3
+        ...STEEL_GRADES.map(s => ({ sec: 'sec-3', secTitle: 'Димоходи та вентиляція', title: `Нержавіюча сталь ${s.grade} (${s.temp})`, snippet: s.usage })),
+        { sec: 'sec-3', secTitle: 'Димоходи та вентиляція', title: 'Керамічні димоходи Schiedel, Leier та приплив Ø100-150 мм', snippet: 'Утеплення каналу припливу від конденсату, дросельна заслінка, розрахунок перерізу.' },
+        // Розділ 4
+        { sec: 'sec-4', secTitle: 'Технічні розрахунки', title: 'Калькулятор потужності топки (кВт)', snippet: 'Розрахунок за площею, висотою стелі, утепленням та режимом роботи.' },
+        { sec: 'sec-4', secTitle: 'Технічні розрахунки', title: 'Калькулятор конвекційних решіток (70 / 100 см²/кВт)', snippet: 'Розрахунок живої площі входу та виходу повітря і рекомендованих габаритів.' },
+        { sec: 'sec-4', secTitle: 'Технічні розрахунки', title: 'Калькулятор теплоакумуляції (шамот, кВт·год)', snippet: 'Розрахунок маси акумуляції та тривалості віддачі тепла від закладки дров.' },
+        // Розділ 5
+        ...CHECKLIST_ITEMS.map(c => ({ sec: 'sec-5', secTitle: 'Проєктування та монтаж', title: `Чек-лист: ${c.stage}`, snippet: c.text })),
+        // Розділ 6
+        ...MATERIALS_DATA.map(m => ({ sec: 'sec-6', secTitle: 'Облицювання та матеріали', title: m.name, snippet: `${m.maxTemp}, ${m.role}. ${m.glue}` })),
+        // Розділ 7
+        { sec: 'sec-7', secTitle: 'Нормативи й вимоги безпеки', title: 'ДБН В.2.5-20, ДБН В.1.1-7, EN 13229', snippet: 'Протипожежні відступи, декомпресійна камера 300-400 мм, ТВ-ніша, датчики CO.' },
+        // Розділ 8
+        { sec: 'sec-8', secTitle: 'SketchUp та LayOut', title: 'Стандарт 3D-моделювання, теги, транслітерація КМУ № 55', snippet: 'Плагіни Skalp, Solid Inspector, Eneroth Slicer, Fredo6. Склад альбому LayOut.' },
+        // Розділ 9
+        { sec: 'sec-9', secTitle: 'Вузли, креслення, приклади', title: 'SVG-креслення: короб, висота димоходу над коником, ППУ', snippet: 'Інтерактивні схеми розрізу короба, лінії 10 градусів та проходу перекриття.' },
+        // Розділ 10
+        ...notesData.map(n => ({ sec: 'sec-10', secTitle: 'Ідеї та власні напрацювання', title: n.title, snippet: n.content }))
+      ];
+      return items;
+    }
+
+    function setupGlobalSearch() {
+      const input = document.getElementById('globalSearch');
+      const resultsBox = document.getElementById('searchResults');
+      const clearBtn = document.getElementById('clearSearchBtn');
+
+      input.addEventListener('input', () => {
+        const q = input.value.trim().toLowerCase();
+        clearBtn.classList.toggle('hidden', q.length === 0);
+
+        if (q.length < 2) {
+          resultsBox.classList.add('hidden');
+          return;
+        }
+
+        const index = buildSearchIndex();
+        const matches = index.filter(item =>
+          item.title.toLowerCase().includes(q) ||
+          item.snippet.toLowerCase().includes(q) ||
+          item.secTitle.toLowerCase().includes(q)
+        ).slice(0, 10);
+
+        if (matches.length === 0) {
+          resultsBox.innerHTML = `<div class="p-4 text-sm text-slate-500 text-center">За запитом "${input.value}" нічого не знайдено.</div>`;
+        } else {
+          resultsBox.innerHTML = matches.map(m => `
+            <button onclick="selectSearchResult('${m.sec}')" class="w-full text-left p-3 hover:bg-slate-50 dark:hover:bg-white/5 transition-colors block">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-sm font-semibold text-slate-800 dark:text-slate-100">${m.title}</span>
+                <span class="text-[11px] font-mono px-2 py-0.5 rounded-md bg-fire-500/10 text-fire-600 dark:text-fire-400 shrink-0">${m.secTitle}</span>
+              </div>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">${m.snippet}</p>
+            </button>
+          `).join('');
+        }
+        resultsBox.classList.remove('hidden');
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!input.contains(e.target) && !resultsBox.contains(e.target)) {
+          resultsBox.classList.add('hidden');
+        }
+      });
+    }
+
+    function selectSearchResult(secId) {
+      document.getElementById('searchResults').classList.add('hidden');
+      navigateTo(secId);
+    }
+
+    function clearSearch() {
+      const input = document.getElementById('globalSearch');
+      input.value = '';
+      document.getElementById('clearSearchBtn').classList.add('hidden');
+      document.getElementById('searchResults').classList.add('hidden');
+      input.focus();
+    }
+
+    // =========================================================================
+    // 6. РЕНДЕРИНГ УСІХ 10 РОЗДІЛІВ
+    // =========================================================================
+    function renderSectionHeader(sec, desc) {
+      return `
+        <div class="mb-6 pb-5 border-b border-slate-200 dark:border-white/10">
+          <div class="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-fire-600 dark:text-fire-400 mb-1.5">
+            <span>Розділ ${sec.num}</span>
+            <span>/</span>
+            <span>Добрий Вогник PRO</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white flex items-center gap-3">
+            <span>${sec.icon}</span>
+            <span>${sec.title}</span>
+          </h1>
+          <p class="mt-2 text-sm sm:text-base text-slate-600 dark:text-slate-400 max-w-3xl leading-relaxed">${desc}</p>
+        </div>
+      `;
+    }
+
+    function renderSection(id) {
+      const main = document.getElementById('mainContent');
+      const sec = SECTIONS.find(s => s.id === id);
+
+      if (id === 'sec-1') {
+        main.innerHTML = `
+          ${renderSectionHeader(sec, 'Інженерна класифікація сучасних камінних систем за принципом передачі тепла, інерційністю та сферою застосування.')}
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+            <div class="p-5 rounded-2xl bg-white dark:bg-[#17191E] border border-slate-200 dark:border-white/10 shadow-xs">
+              <div class="text-xs font-mono text-fire-500 uppercase mb-1">Повітряний обмін</div>
+              <h3 class="font-bold text-lg text-slate-900 dark:text-white mb-2">Конвекційні системи</h3>
+              <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">Холодне повітря заходить через нижні решітки, нагрівається вздовж корпусу топки та виходить через верхні решітки або канали РГП. Забезпечують швидкий прогрів приміщення.</p>
+            </div>
+            <div class="p-5 rounded-2xl bg-white dark:bg-[#17191E] border border-slate-200 dark:border-white/10 shadow-xs">
+              <div class="text-xs font-mono text-fire-500 uppercase mb-1">Променисте тепло</div>
+              <h3 class="font-bold text-lg text-slate-900 dark:text-white mb-2">Теплоакумуляційні (гіпокауст, канали)</h3>
+              <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">Димові гази проходять крізь шамотні кільця або димооберти, віддаючи тепло масивній оболонці. Закрита система гіпокауст гріє всією поверхнею без конвекційних решіток.</p>
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-[#17191E] border border-slate-200 dark:border-white/10 rounded-2xl overflow-hidden shadow-xs">
+            <div class="px-5 py-4 border-b border-slate-200 dark:border-white/10 flex flex-wrap items-center justify-between gap-2">
+              <h2 class="font-bold text-base text-slate-900 dark:text-white">Порівняльна таблиця камінних систем</h2>
+              <span class="text-xs font-mono text-slate-500">4 основні конструкції</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                  <tr class="bg-slate-50 dark:bg-white/5 text-slate-600 dark:text-slate-300 border-b border-slate-200 dark:border-white/10">
+                    <th class="py-3 px-4 font-semibold">Тип каміна</th>
+                    <th class="py-3 px-4 font-semibold whitespace-nowrap">ККД</th>
+                    <th class="py-3 px-4 font-semibold">Інерційність</th>
+                    <th class="py-3 px-4 font-semibold">Переваги</th>
+                    <th class="py-3 px-4 font-semibold">Обмеження</th>
+                    <th class="py-3 px-4 font-semibold">Коли застосовувати</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 dark:divide-white/5">
+                  ${FIREPLACE_TYPES.map(row => `
+                    <tr class="hover:bg-slate-50/80 dark:hover:bg-white/[0.02] transition-colors">
+                      <td class="py-3.5 px-4 font-semibold text-slate-900 dark:text-white">${row.type}</td>
+                      <td class="py-3.5 px-4 font-mono text-fire-600 dark:text-fire-400 font-semibold whitespace-nowrap">${row.efficiency}</td>
+                      <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">${row.inertia}</td>
+                      <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">${row.pros}</td>
+                      <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">${row.cons}</td>
+                      <td class="py-3.5 px-4 text-slate-700 dark:text-slate-200 font-medium">${row.usage}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+
+      else if (id === 'sec-2') {
+        main.innerHTML = `
+          ${renderSectionHeader(sec, 'Конструктивні відмінності сталевих і чавунних топок, стандарт EcoDesign 2022 та інженерний каталог виробників.')}
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+            <div class="p-4 rounded-2xl bg-white dark:bg-[#17191E] border border-slate-200 dark:border-white/10">
+              <h3 class="font-bold text-slate-900 dark:text-white mb-1.5">Сталь + футерування vs Чавун</h3>
+              <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">Сталеві топки з футеруванням (шамот, вермикуліт, Termotec) забезпечують вищу температуру в камері згоряння, чистіше скло та кращу герметичність. Чавун витривалий до перетопів, але частіше має збірний корпус на герметику.</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-white dark:bg-[#17191E] border border-slate-200 dark:border-white/10">
+              <h3 class="font-bold text-slate-900 dark:text-white mb-1.5">EcoDesign 2022</h3>
+              <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">Обов\'язковий європейський стандарт: сезонний ККД не нижче 65% (фактично 75-85%), мінімальні викиди CO та твердих часток (PM). Забезпечується вторинним допалюванням газів.</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-white dark:bg-[#17191E] border border-slate-200 dark:border-white/10">
+              <h3 class="font-bold text-slate-900 dark:text-white mb-1.5">Приплив та чисте скло</h3>
+              <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">Зовнішня подача повітря (Ø100-150 мм) не спалює кисень у кімнаті та критична для будинків із рекуперацією. Повітряна завіса зверху вниз відсікає сажу від скла.</p>
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-[#17191E] border border-slate-200 dark:border-white/10 rounded-2xl overflow-hidden shadow-xs">
+            <div class="px-5 py-4 border-b border-slate-200 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
+              <h2 class="font-bold text-base text-slate-900 dark:text-white">Каталог виробників топок</h2>
+              <div class="flex flex-wrap gap-1.5" id="brandFilters">
+                ${['Всі', 'Бюджет', 'Середній', 'Преміум'].map(tier => `
+                  <button onclick="filterBrands('${tier}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                    currentBrandFilter === tier
+                      ? 'bg-fire-500 text-white'
+                      : 'bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-white/10'
+                  }">${tier}</button>
+                `).join('')}
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                  <tr class="bg-slate-50 dark:bg-white/5 text-slate-600 dark:text-slate-300 border-b border-slate-200 dark:border-white/10">
+                    <th class="py-3 px-4 font-semibold">Бренд</th>
+                    <th class="py-3 px-4 font-semibold">Країна</th>
+                    <th class="py-3 px-4 font-semibold">Клас</th>
+                    <th class="py-3 px-4 font-semibold">Корпус / Футерування</th>
+                    <th class="py-3 px-4 font-semibold">Монтажні нюанси</th>
+                  </tr>
+                </thead>
+                <tbody id="brandsTableBody" class="divide-y divide-slate-200 dark:divide-white/5">
+                  ${renderBrandsRows()}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+
+      else if (id === 'sec-3') {
+        main.innerHTML = `
+          ${renderSectionHeader(sec, 'Вибір димохідної системи, жаростійкість марок нержавіючої сталі та правила організації припливу зовнішнього повітря.')}
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+            <div class="p-5 rounded-2xl bg-white dark:bg-[#17191E] border border-slate-200 dark:border-white/10">
+              <h3 class="font-bold text-base text-slate-900 dark:text-white mb-2">Керамічні димоходи (Schiedel, Leier)</h3>
+              <ul class="text-sm text-slate-600 dark:text-slate-400 space-y-1.5 list-disc pl-4">
+                <li>Термін служби 30 - 50 років, максимальна стійкість до загоряння сажі та кислот.</li>
+                <li>Вимагають власного фундаменту (вага 80-120 кг на 1 м.п.).</li>
+                <li>Закладаються на етапі будівництва коробки будинку.</li>
+              </ul>
+            </div>
+            <div class="p-5 rounded-2xl bg-white dark:bg-[#17191E] border border-slate-200 dark:border-white/10">
+              <h3 class="font-bold text-base text-slate-900 dark:text-white mb-2">Нержавіюча сталь (Сендвіч / Гільзування)</h3>
+              <ul class="text-sm text-slate-600 dark:text-slate-400 space-y-1.5 list-disc pl-4">
+                <li>Швидкий прогрів і стабільна тяга вже через 2-3 хвилини після розпалу.</li>
+                <li>Можливість монтажу в готовому будинку та прокладання зі зміщенням (відводи 45°).</li>
+                <li>Обов\'язковий контроль марки сталі та товщини стінки (для камінів від 0.8-1.0 мм).</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-[#17191E] border border-slate-200 dark:border-white/10 rounded-2xl overflow-hidden mb-6 shadow-xs">
+            <div class="px-5 py-4 border-b border-slate-200 dark:border-white/10">
+              <h2 class="font-bold text-base text-slate-900 dark:text-white">Порівняльна таблиця марок нержавіючої сталі</h2>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                  <tr class="bg-slate-50 dark:bg-white/5 text-slate-600 dark:text-slate-300 border-b border-slate-200 dark:border-white/10">
+                    <th class="py-3 px-4 font-semibold">Марка сталі</th>
+                    <th class="py-3 px-4 font-semibold">Робоча темп.</th>
+                    <th class="py-3 px-4 font-semibold">Стійкість до кислот</th>
+                    <th class="py-3 px-4 font-semibold">Товщина</th>
+                    <th class="py-3 px-4 font-semibold">Рекомендоване застосування</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 dark:divide-white/5">
+                  ${STEEL_GRADES.map(s => `
+                    <tr class="hover:bg-slate-50/80 dark:hover:bg-white/[0.02]">
+                      <td class="py-3.5 px-4 font-mono font-bold text-fire-600 dark:text-fire-400">${s.grade}</td>
+                      <td class="py-3.5 px-4 font-mono text-slate-800 dark:text-slate-200">${s.temp}</td>
+                      <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">${s.acid}</td>
+                      <td class="py-3.5 px-4 font-mono text-slate-600 dark:text-slate-300">${s.thick}</td>
+                      <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">${s.usage}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/20">
+            <h3 class="font-bold text-base text-amber-900 dark:text-amber-300 mb-2">Правила припливу зовнішнього повітря</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm text-amber-900/80 dark:text-amber-200/80">
+              <div><strong class="block text-amber-950 dark:text-amber-200">Діаметр Ø100 - 150 мм</strong>Підбирається за паспортом топки. Для потужних і водяних топок мінімум Ø125-150 мм.</div>
+              <div><strong class="block text-amber-950 dark:text-amber-200">Обов\'язкове утеплення</strong>Канал у стяжці або по стіні утеплюється спіненим каучуком (10-20 мм), щоб уникнути конденсату взимку.</div>
+              <div><strong class="block text-amber-950 dark:text-amber-200">Дросельна заслінка</strong>Встановлюється з гумовим ущільнювачем та зручним приводом. Перекриває холодний потік, коли камін не працює.</div>
+            </div>
+          </div>
+        `;
+      }
+
+      else if (id === 'sec-4') {
+        main.innerHTML = `
+          ${renderSectionHeader(sec, 'Інтерактивні інженерні калькулятори для швидкого підбору потужності топки, площі конвекційних решіток та маси теплоакумуляції.')}
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+            <!-- Калькулятор 1: Потужність топки -->
+            <div class="p-5 rounded-2xl bg-white dark:bg-[#17191E] border border-slate-200 dark:border-white/10 shadow-xs flex flex-col">
+              <div class="flex items-center gap-2 mb-4">
+                <span class="w-8 h-8 rounded-lg bg-fire-500/10 text-fire-600 dark:text-fire-400 flex items-center justify-center font-mono font-bold text-sm">01</span>
+                <h2 class="font-bold text-base text-slate-900 dark:text-white">Потужність топки</h2>
+              </div>
+              <div class="space-y-3.5 text-sm flex-1">
+                <div>
+                  <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Площа приміщення (м²)</label>
+                  <input id="calcArea" type="number" min="10" max="400" value="45" oninput="runPowerCalc()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-mono">
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Висота стелі (м)</label>
+                  <input id="calcHeight" type="number" step="0.1" min="2.2" max="7" value="2.8" oninput="runPowerCalc()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-mono">
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Рівень утеплення будинку</label>
+                  <select id="calcInsulation" onchange="runPowerCalc()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#1F2229] border border-slate-200 dark:border-white/10">
+                    <option value="0.035">Енергоефективний (мінвата 150-200 мм)</option>
+                    <option value="0.05" selected>Стандартне утеплення (100 мм)</option>
+                    <option value="0.075">Слабке утеплення / старий фонд</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Режим роботи каміна</label>
+                  <select id="calcMode" onchange="runPowerCalc()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#1F2229] border border-slate-200 dark:border-white/10">
+                    <option value="0.8">Декоративний / міжсезоння</option>
+                    <option value="1.0" selected>Допоміжне опалення</option>
+                    <option value="1.2">Основне джерело тепла</option>
+                  </select>
+                </div>
+              </div>
+              <div id="powerResult" class="mt-5 p-4 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10"></div>
+            </div>
+
+            <!-- Калькулятор 2: Конвекційні решітки -->
+            <div class="p-5 rounded-2xl bg-white dark:bg-[#17191E] border border-slate-200 dark:border-white/10 shadow-xs flex flex-col">
+              <div class="flex items-center gap-2 mb-4">
+                <span class="w-8 h-8 rounded-lg bg-fire-500/10 text-fire-600 dark:text-fire-400 flex items-center justify-center font-mono font-bold text-sm">02</span>
+                <h2 class="font-bold text-base text-slate-900 dark:text-white">Конвекційні решітки</h2>
+              </div>
+              <div class="space-y-3.5 text-sm flex-1">
+                <div>
+                  <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Номінальна потужність топки (кВт)</label>
+                  <input id="calcGrilleKw" type="number" min="3" max="30" step="0.5" value="10" oninput="runGrilleCalc()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-mono">
+                </div>
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-white/5 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                  <strong>Норма розрахунку:</strong> мінімальна жива (вільна) площа перерізу становить ~70 см²/кВт на вхід (знизу) та ~100 см²/кВт на вихід (зверху). При використанні жалюзійних решіток враховуйте коефіцієнт живого перерізу (~70%).
+                </div>
+              </div>
+              <div id="grilleResult" class="mt-5 p-4 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10"></div>
+            </div>
+
+            <!-- Калькулятор 3: Теплоакумуляція -->
+            <div class="p-5 rounded-2xl bg-white dark:bg-[#17191E] border border-slate-200 dark:border-white/10 shadow-xs flex flex-col">
+              <div class="flex items-center gap-2 mb-4">
+                <span class="w-8 h-8 rounded-lg bg-fire-500/10 text-fire-600 dark:text-fire-400 flex items-center justify-center font-mono font-bold text-sm">03</span>
+                <h2 class="font-bold text-base text-slate-900 dark:text-white">Теплоакумуляція</h2>
+              </div>
+              <div class="space-y-3.5 text-sm flex-1">
+                <div>
+                  <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Разова закладка сухих дров (кг)</label>
+                  <input id="calcWoodKg" type="number" min="2" max="25" step="0.5" value="6" oninput="runAccumCalc()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-mono">
+                </div>
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-white/5 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                  <strong>База розрахунку:</strong> 1 кг сухих листяних дров (вологість до 20%) дає ~4.0 кВт·год енергії. При ККД 80% корисна теплота становить 3.2 кВт·год/кг. На 1 кг дров орієнтовно потрібно 80 - 100 кг шамотної маси.
+                </div>
+              </div>
+              <div id="accumResult" class="mt-5 p-4 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10"></div>
+            </div>
+
+          </div>
+        `;
+        runPowerCalc();
+        runGrilleCalc();
+        runAccumCalc();
+      }
+
+      else if (id === 'sec-5') {
+        main.innerHTML = `
+          ${renderSectionHeader(sec, 'Послідовність реалізації камінного проєкту та інтерактивний контрольний чек-лист інженера-монтажника зі збереженням у браузері.')}
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-3 mb-6">
+            ${[
+              { n: 'Етап 1', t: 'Заміри та аудит', d: 'Перевірка фундаменту, димоходу, припливу та горючих конструкцій.' },
+              { n: 'Етап 2', t: '3D-проєкт і кошторис', d: 'Модель у SketchUp, вузли примикань, специфікація матеріалів.' },
+              { n: 'Етап 3', t: 'Чорновий монтаж', d: 'Встановлення топки, димоходу, короба із силікату кальцію, відсічки.' },
+              { n: 'Етап 4', t: 'Облицювання і пуск', d: 'Фінішний камінь/штукатурка, технологічний розпал, інструктаж.' }
+            ].map(st => `
+              <div class="p-4 rounded-2xl bg-white dark:bg-[#17191E] border border-slate-200 dark:border-white/10">
+                <div class="text-xs font-mono text-fire-500 font-semibold">${st.n}</div>
+                <div class="font-bold text-sm text-slate-900 dark:text-white mt-0.5">${st.t}</div>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${st.d}</p>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="bg-white dark:bg-[#17191E] border border-slate-200 dark:border-white/10 rounded-2xl p-5 shadow-xs">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div>
+                <h2 class="font-bold text-lg text-slate-900 dark:text-white">Чек-лист інженера та монтажника</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Стан автоматично зберігається в localStorage</p>
+              </div>
+              <button onclick="resetChecklist()" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 dark:bg-white/5 hover:bg-red-500/10 hover:text-red-600 dark:hover:text-red-400 transition-colors">
+                Скинути відмітки
+              </button>
+            </div>
+
+            <!-- Прогрес-бар -->
+            <div class="mb-5">
+              <div class="flex justify-between text-xs font-mono mb-1.5">
+                <span class="text-slate-600 dark:text-slate-400">Готовність об'єкта</span>
+                <span id="checklistProgressText" class="font-bold text-fire-600 dark:text-fire-400">0%</span>
+              </div>
+              <div class="w-full h-2.5 bg-slate-100 dark:bg-white/10 rounded-full overflow-hidden">
+                <div id="checklistProgressBar" class="h-full bg-gradient-to-r from-fire-500 to-fire-400 transition-all duration-300" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <div id="checklistContainer" class="space-y-2.5"></div>
+          </div>
+        `;
+        renderChecklist();
+      }
+
+      else if (id === 'sec-6') {
+        main.innerHTML = `
+          ${renderSectionHeader(sec, 'Технічні характеристики конструкційних, теплоізоляційних та декоративних матеріалів для камінних порталів і коробів.')}
+          <div class="bg-white dark:bg-[#17191E] border border-slate-200 dark:border-white/10 rounded-2xl overflow-hidden shadow-xs">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                  <tr class="bg-slate-50 dark:bg-white/5 text-slate-600 dark:text-slate-300 border-b border-slate-200 dark:border-white/10">
+                    <th class="py-3 px-4 font-semibold">Матеріал</th>
+                    <th class="py-3 px-4 font-semibold whitespace-nowrap">Макс. темп.</th>
+                    <th class="py-3 px-4 font-semibold whitespace-nowrap">Щільність</th>
+                    <th class="py-3 px-4 font-semibold">Призначення</th>
+                    <th class="py-3 px-4 font-semibold">Вимоги до клеїв та ґрунтовок</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 dark:divide-white/5">
+                  ${MATERIALS_DATA.map(m => `
+                    <tr class="hover:bg-slate-50/80 dark:hover:bg-white/[0.02]">
+                      <td class="py-3.5 px-4 font-semibold text-slate-900 dark:text-white">${m.name}</td>
+                      <td class="py-3.5 px-4 font-mono text-fire-600 dark:text-fire-400 whitespace-nowrap">${m.maxTemp}</td>
+                      <td class="py-3.5 px-4 font-mono text-slate-600 dark:text-slate-300 whitespace-nowrap">${m.density}</td>
+                      <td class="py-3.5 px-4 text-slate-700 dark:text-slate-200">${m.role}</td>
+                      <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">${m.glue}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+
+      else if (id === 'sec-7') {
+        main.innerHTML = `
+          ${renderSectionHeader(sec, 'Ключові державні будівельні норми (ДБН), європейські стандарти та критичні правила пожежної безпеки.')}
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="p-5 rounded-2xl bg-white dark:bg-[#17191E] border border-slate-200 dark:border-white/10">
+              <div class="text-xs font-mono text-fire-500 mb-1">Нормативна база</div>
+              <h3 class="font-bold text-base text-slate-900 dark:text-white mb-2">ДБН В.2.5-20, ДБН В.1.1-7 та EN 13229</h3>
+              <ul class="text-sm text-slate-600 dark:text-slate-400 space-y-2 list-disc pl-4">
+                <li><strong>ДБН В.2.5-20:</strong> регламентує перерізи, висоту димоходів над дахом, вимоги до тяги та відведення продуктів згоряння.</li>
+                <li><strong>ДБН В.1.1-7:</strong> загальні вимоги пожежної безпеки об'єктів будівництва та горючості матеріалів (група НГ).</li>
+                <li><strong>EN 13229:</strong> європейський стандарт випробувань для закритих камінних топок на твердому паливі.</li>
+              </ul>
+            </div>
+            <div class="p-5 rounded-2xl bg-white dark:bg-[#17191E] border border-slate-200 dark:border-white/10">
+              <div class="text-xs font-mono text-fire-500 mb-1">Пожежні відступи</div>
+              <h3 class="font-bold text-base text-slate-900 dark:text-white mb-2">Дерев'яні конструкції та передтопкова зона</h3>
+              <ul class="text-sm text-slate-600 dark:text-slate-400 space-y-2 list-disc pl-4">
+                <li>Відстань від димової труби до незахищеного дерева: мінімум <strong>500 мм</strong>, до захищеного: <strong>380 мм</strong>.</li>
+                <li>Передтопковий негорючий лист (камінь, скло, сталь): мінімум <strong>500 мм</strong> вперед від дверцят та <strong>300 мм</strong> по боках.</li>
+                <li>Відстань від скла топки до горючих меблів або штор: не менше <strong>800 - 1000 мм</strong>.</li>
+              </ul>
+            </div>
+            <div class="p-5 rounded-2xl bg-white dark:bg-[#17191E] border border-slate-200 dark:border-white/10">
+              <div class="text-xs font-mono text-fire-500 mb-1">Захист перекриття</div>
+              <h3 class="font-bold text-base text-slate-900 dark:text-white mb-2">Обов'язкова декомпресійна камера</h3>
+              <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                У верхній частині конвекційного короба обов'язково влаштовується горизонтальна відсічка із силікату кальцію. Висота декомпресійної камери: <strong>300 - 400 мм</strong>. Для скидання надлишкового тепла встановлюються мінімум 2 вентиляційні решітки (100 - 150 см²) на різних рівнях або протилежних стінках.
+              </p>
+            </div>
+            <div class="p-5 rounded-2xl bg-white dark:bg-[#17191E] border border-slate-200 dark:border-white/10">
+              <div class="text-xs font-mono text-fire-500 mb-1">Електроніка та контроль</div>
+              <h3 class="font-bold text-base text-slate-900 dark:text-white mb-2">ТВ-ніша над каміном та датчики CO</h3>
+              <ul class="text-sm text-slate-600 dark:text-slate-400 space-y-2 list-disc pl-4">
+                <li><strong>ТВ-ніша:</strong> заглиблення мінімум 150 мм, подвійна теплоізоляція, відведення конвекційних решіток у боки короба, кабель-канали в металевій гофрі.</li>
+                <li><strong>Датчик чадного газу (CO):</strong> обов'язкова рекомендація для кожного об'єкта. Встановлюється на висоті 1.5 - 1.8 м на відстані 2 - 4 м від каміна.</li>
+              </ul>
+            </div>
+          </div>
+        `;
+      }
+
+      else if (id === 'sec-8') {
+        main.innerHTML = `
+          ${renderSectionHeader(sec, 'Внутрішній інженерний стандарт 3D-моделювання та випуску робочої документації "Добрий Вогник PRO".')}
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="p-5 rounded-2xl bg-white dark:bg-[#17191E] border border-slate-200 dark:border-white/10">
+              <h3 class="font-bold text-base text-slate-900 dark:text-white mb-3">1. Рекомендована структура тегів (шарів)</h3>
+              <div class="font-mono text-xs space-y-1.5 bg-slate-50 dark:bg-black/30 p-4 rounded-xl border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300">
+                <div><span class="text-fire-500">00_</span>Arkhitektura_Stiny</div>
+                <div><span class="text-fire-500">01_</span>Fundament_Pryplyv</div>
+                <div><span class="text-fire-500">02_</span>Topka_Komplekt</div>
+                <div><span class="text-fire-500">03_</span>Dymokhid_PPU</div>
+                <div><span class="text-fire-500">04_</span>Izoliatsiia_Sylikat</div>
+                <div><span class="text-fire-500">05_</span>Akumuliatsiia_Shamot</div>
+                <div><span class="text-fire-500">06_</span>Oblytsiuvannia_Kamin</div>
+                <div><span class="text-fire-500">07_</span>Reshitky_Rozmiry</div>
+              </div>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-3">Уся геометрія завжди створюється на Untagged, теги призначаються виключно групам та компонентам.</p>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-white dark:bg-[#17191E] border border-slate-200 dark:border-white/10">
+              <h3 class="font-bold text-base text-slate-900 dark:text-white mb-3">2. Найменування файлів (КМУ № 55)</h3>
+              <p class="text-sm text-slate-600 dark:text-slate-400 mb-3">Для уникнення зльоту текстур, помилок LayOut та проблем із плагінами усі шляхи та файли іменуються латиницею за транслітерацією КМУ № 55:</p>
+              <div class="font-mono text-xs bg-slate-50 dark:bg-black/30 p-3.5 rounded-xl border border-slate-200 dark:border-white/10 text-emerald-700 dark:text-emerald-400">
+                2026_Lviv_Shevchenko_Hoxter_Ecka_v03.skp
+              </div>
+              <div class="mt-4">
+                <h4 class="font-bold text-sm text-slate-900 dark:text-white mb-2">Ключові плагіни</h4>
+                <div class="flex flex-wrap gap-2">
+                  ${['Skalp (живі розрізи)', 'Solid Inspector² (чистота твердих тіл)', 'Eneroth Slicer (нарізка плит)', 'Fredo6 (RoundCorner / JointPushPull)'].map(p => `
+                    <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-white/5 text-xs font-medium text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-white/10">${p}</span>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-2 p-5 rounded-2xl bg-white dark:bg-[#17191E] border border-slate-200 dark:border-white/10">
+              <h3 class="font-bold text-base text-slate-900 dark:text-white mb-3">3. Склад робочого альбому креслень у LayOut</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 text-xs">
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-white/5"><strong>Аркуш 1:</strong> Загальний 3D-вигляд, прив'язка до інтер'єру, габарити.</div>
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-white/5"><strong>Аркуш 2:</strong> План підлоги: вісь припливу, вісь димоходу, передтопковий лист.</div>
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-white/5"><strong>Аркуш 3:</strong> Вертикальний і горизонтальний розрізи (відсічка, решітки, зазори).</div>
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-white/5"><strong>Аркуш 4:</strong> Карта розкрою плит силікату кальцію та специфікація матеріалів.</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      else if (id === 'sec-9') {
+        main.innerHTML = `
+          ${renderSectionHeader(sec, 'Інтерактивні інженерні SVG-креслення ключових конструктивних вузлів. Натискайте на пронумеровані точки для перегляду пояснень.')}
+          <div class="flex flex-wrap gap-2 mb-5">
+            ${[
+              { id: 'box', label: '1. Розріз конвекційного короба' },
+              { id: 'roof', label: '2. Висота димоходу над коником' },
+              { id: 'ceiling', label: '3. Прохід перекриття (ППУ)' }
+            ].map(tab => `
+              <button onclick="switchSvgTab('${tab.id}')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all ${
+                currentSvgTab === tab.id
+                  ? 'bg-fire-500 text-white shadow-md shadow-fire-500/20'
+                  : 'bg-white dark:bg-[#17191E] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-white/10 hover:border-fire-500/50'
+              }">${tab.label}</button>
+            `).join('')}
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <!-- SVG Полотно -->
+            <div class="lg:col-span-7 bg-white dark:bg-[#17191E] border border-slate-200 dark:border-white/10 rounded-2xl p-4 blueprint-grid shadow-xs">
+              <div class="mb-3">
+                <h2 class="font-bold text-base text-slate-900 dark:text-white">${SVG_DIAGRAMS[currentSvgTab].title}</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">${SVG_DIAGRAMS[currentSvgTab].subtitle}</p>
+              </div>
+              <div class="w-full overflow-hidden rounded-xl bg-slate-900/95 p-3">
+                ${getSvgMarkup(currentSvgTab)}
+              </div>
+            </div>
+
+            <!-- Панель пояснень вузла -->
+            <div class="lg:col-span-5 bg-white dark:bg-[#17191E] border border-slate-200 dark:border-white/10 rounded-2xl p-5 shadow-xs">
+              <div class="text-xs font-mono uppercase tracking-wider text-fire-500 mb-2">Інженерна специфікація вузла</div>
+              <div id="svgNodeInfo"></div>
+              <div class="mt-5 pt-4 border-t border-slate-200 dark:border-white/10">
+                <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">Швидкий вибір вузла:</div>
+                <div class="flex flex-wrap gap-1.5" id="svgNodeButtons"></div>
+              </div>
+            </div>
+          </div>
+        `;
+        selectSvgNode(1);
+      }
+
+      else if (id === 'sec-10') {
+        main.innerHTML = `
+          ${renderSectionHeader(sec, 'Особиста база інженерних рішень, лайфхаків і напрацювань майстра. Дані зберігаються локально з можливістю експорту в JSON.')}
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- Форма додавання -->
+            <div class="lg:col-span-4 bg-white dark:bg-[#17191E] border border-slate-200 dark:border-white/10 rounded-2xl p-5 shadow-xs">
+              <h2 class="font-bold text-base text-slate-900 dark:text-white mb-4">Додати нове напрацювання</h2>
+              <form id="noteForm" onsubmit="addNote(event)" class="space-y-3 text-sm">
+                <div>
+                  <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Назва рішення</label>
+                  <input id="noteTitle" required type="text" placeholder="Наприклад: Кріплення важкої мармурової полиці" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10">
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Категорія</label>
+                  <select id="noteTag" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#1F2229] border border-slate-200 dark:border-white/10">
+                    <option value="Монтаж">Монтаж</option>
+                    <option value="Проєктування">Проєктування</option>
+                    <option value="Облицювання">Облицювання</option>
+                    <option value="Димоходи">Димоходи</option>
+                    <option value="Безпека">Безпека</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Технічний опис</label>
+                  <textarea id="noteContent" required rows="4" placeholder="Опишіть вузол, матеріали, розміри та практичний результат..." class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10"></textarea>
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-fire-500 hover:bg-fire-600 text-white font-semibold transition-colors shadow-md shadow-fire-500/20">
+                  Зберегти запис
+                </button>
+              </form>
+            </div>
+
+            <!-- Список нотаток -->
+            <div class="lg:col-span-8 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-[#17191E] border border-slate-200 dark:border-white/10 rounded-2xl p-4">
+                <div class="flex flex-wrap gap-1.5" id="noteTagFilters"></div>
+                <button onclick="exportNotesJson()" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-white/5 hover:bg-fire-500/10 hover:text-fire-600 dark:hover:text-fire-400 text-xs font-semibold transition-colors">
+                  Експорт JSON
+                </button>
+              </div>
+              <div id="notesList" class="space-y-3"></div>
+            </div>
+          </div>
+        `;
+        renderNotes();
+      }
+    }
+
+    // =========================================================================
+    // 7. ФУНКЦІЇ РОЗДІЛУ 2 (ФІЛЬТРАЦІЯ БРЕНДІВ)
+    // =========================================================================
+    function renderBrandsRows() {
+      const list = currentBrandFilter === 'Всі'
+        ? BRANDS_DATA
+        : BRANDS_DATA.filter(b => b.tier === currentBrandFilter);
+
+      return list.map(b => {
+        const badgeColor = b.tier === 'Преміум'
+          ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+          : b.tier === 'Середній'
+            ? 'bg-sky-500/15 text-sky-700 dark:text-sky-300'
+            : 'bg-slate-500/15 text-slate-700 dark:text-slate-300';
+
+        return `
+          <tr class="hover:bg-slate-50/80 dark:hover:bg-white/[0.02]">
+            <td class="py-3.5 px-4 font-bold text-slate-900 dark:text-white">${b.name}</td>
+            <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">${b.country}</td>
+            <td class="py-3.5 px-4"><span class="px-2.5 py-1 rounded-md text-xs font-semibold ${badgeColor}">${b.tier}</span></td>
+            <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">${b.body}</td>
+            <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">${b.notes}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function filterBrands(tier) {
+      currentBrandFilter = tier;
+      renderSection('sec-2');
+    }
+
+    // =========================================================================
+    // 8. КАЛЬКУЛЯТОРИ (РОЗДІЛ 4)
+    // =========================================================================
+    function runPowerCalc() {
+      const area = Math.max(5, parseFloat(document.getElementById('calcArea')?.value) || 0);
+      const height = Math.max(2, parseFloat(document.getElementById('calcHeight')?.value) || 2.8);
+      const ins = parseFloat(document.getElementById('calcInsulation')?.value) || 0.05;
+      const mode = parseFloat(document.getElementById('calcMode')?.value) || 1.0;
+
+      const volume = area * height;
+      const kw = +(volume * ins * mode).toFixed(1);
+      const minKw = Math.max(3, +(kw * 0.85).toFixed(1));
+      const maxKw = +(kw * 1.15).toFixed(1);
+
+      let warning = '';
+      if (area < 35 && kw > 7) {
+        warning = `<div class="mt-2.5 p-2.5 rounded-lg bg-amber-500/15 text-amber-800 dark:text-amber-300 text-xs"><strong>Увага (ризик перегріву):</strong> для приміщення ${area} м² топка понад 7-8 кВт швидко перегріє кімнату. Розгляньте теплоакумуляційне облицювання або топку малої потужності.</div>`;
+      } else {
+        warning = `<div class="mt-2.5 text-xs text-slate-500 dark:text-slate-400">Об'єм приміщення: <span class="font-mono font-semibold">${volume.toFixed(0)} м³</span>. Не обирайте топку із запасом понад +20%.</div>`;
+      }
+
+      document.getElementById('powerResult').innerHTML = `
+        <div class="text-xs text-slate-500 dark:text-slate-400">Рекомендована номінальна потужність</div>
+        <div class="text-2xl font-mono font-extrabold text-fire-600 dark:text-fire-400 mt-0.5">${kw} кВт</div>
+        <div class="text-xs font-mono text-slate-600 dark:text-slate-300 mt-1">Оптимальний діапазон: ${minKw} - ${maxKw} кВт</div>
+        ${warning}
+      `;
+    }
+
+    function runGrilleCalc() {
+      const kw = Math.max(1, parseFloat(document.getElementById('calcGrilleKw')?.value) || 10);
+      const inArea = Math.round(kw * 70);
+      const outArea = Math.round(kw * 100);
+
+      // Орієнтовний підбір габаритів (з урахуванням коефіцієнта живого перерізу ~0.75 для щілинних решіток)
+      const inGross = Math.round(inArea / 0.75);
+      const outGross = Math.round(outArea / 0.75);
+
+      const suggestSize = (gross) => {
+        if (gross <= 600) return '17×30 см (1 шт) або 17×17 см (2 шт)';
+        if (gross <= 1000) return '17×49 см (1 шт) або 17×30 см (2 шт)';
+        if (gross <= 1500) return '17×49 см (2 шт) або тунельна 60×12 см (2 шт)';
+        return '17×49 см (3 шт) або щілинна 80×15 см (2 шт)';
+      };
+
+      document.getElementById('grilleResult').innerHTML = `
+        <div class="grid grid-cols-2 gap-3 mb-2">
+          <div>
+            <div class="text-[11px] text-slate-500">Вхід (знизу)</div>
+            <div class="text-lg font-mono font-bold text-slate-900 dark:text-white">${inArea} см²</div>
+          </div>
+          <div>
+            <div class="text-[11px] text-slate-500">Вихід (зверху)</div>
+            <div class="text-lg font-mono font-bold text-fire-600 dark:text-fire-400">${outArea} см²</div>
+          </div>
+        </div>
+        <div class="text-xs text-slate-600 dark:text-slate-300 space-y-1 pt-2 border-t border-slate-200 dark:border-white/10">
+          <div><strong>Вхід:</strong> ${suggestSize(inGross)}</div>
+          <div><strong>Вихід:</strong> ${suggestSize(outGross)}</div>
+        </div>
+      `;
+    }
+
+    function runAccumCalc() {
+      const kg = Math.max(1, parseFloat(document.getElementById('calcWoodKg')?.value) || 6);
+      const usefulKwh = +(kg * 4.0 * 0.8).toFixed(1);
+      const minMass = Math.round(kg * 80);
+      const maxMass = Math.round(kg * 100);
+      const hours = Math.min(18, Math.max(4, Math.round(6 + kg * 0.8)));
+
+      document.getElementById('accumResult').innerHTML = `
+        <div class="text-xs text-slate-500 dark:text-slate-400">Корисна теплота закладки</div>
+        <div class="text-2xl font-mono font-extrabold text-fire-600 dark:text-fire-400 mt-0.5">${usefulKwh} кВт·год</div>
+        <div class="text-xs text-slate-600 dark:text-slate-300 space-y-1 mt-2 pt-2 border-t border-slate-200 dark:border-white/10">
+          <div><strong>Маса шамотної акумуляції:</strong> <span class="font-mono">${minMass} - ${maxMass} кг</span></div>
+          <div><strong>Орієнтовна віддача тепла:</strong> <span class="font-mono">~${hours} год</span></div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 9. ЧЕК-ЛИСТ МОНТАЖНИКА (РОЗДІЛ 5)
+    // =========================================================================
+    function renderChecklist() {
+      const container = document.getElementById('checklistContainer');
+      if (!container) return;
+
+      let doneCount = 0;
+      container.innerHTML = CHECKLIST_ITEMS.map(item => {
+        const checked = !!checklistState[item.id];
+        if (checked) doneCount++;
+        return `
+          <label class="flex items-start gap-3 p-3.5 rounded-xl border transition-all cursor-pointer ${
+            checked
+              ? 'bg-emerald-50/70 dark:bg-emerald-500/10 border-emerald-200 dark:border-emerald-500/20'
+              : 'bg-slate-50/70 dark:bg-white/[0.02] border-slate-200 dark:border-white/10 hover:border-fire-500/40'
+          }">
+            <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleCheckItem('${item.id}')" class="mt-1 w-4 h-4 accent-fire-500 rounded cursor-pointer">
+            <div class="flex-1 text-sm">
+              <span class="inline-block text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-slate-200/70 dark:bg-white/10 text-slate-600 dark:text-slate-300 mr-1.5">${item.stage}</span>
+              <span class="${checked ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-800 dark:text-slate-200'}">${item.text}</span>
+            </div>
+          </label>
+        `;
+      }).join('');
+
+      const pct = Math.round((doneCount / CHECKLIST_ITEMS.length) * 100);
+      document.getElementById('checklistProgressText').textContent = `${pct}% (${doneCount}/${CHECKLIST_ITEMS.length})`;
+      document.getElementById('checklistProgressBar').style.width = `${pct}%`;
+    }
+
+    function toggleCheckItem(id) {
+      checklistState[id] = !checklistState[id];
+      localStorage.setItem('dv_pro_checklist', JSON.stringify(checklistState));
+      renderChecklist();
+    }
+
+    function resetChecklist() {
+      checklistState = {};
+      localStorage.setItem('dv_pro_checklist', JSON.stringify(checklistState));
+      renderChecklist();
+      showToast('Чек-лист скинуто');
+    }
+
+    // =========================================================================
+    // 10. ІНТЕРАКТИВНІ SVG-КРЕСЛЕННЯ (РОЗДІЛ 9)
+    // =========================================================================
+    function switchSvgTab(tabId) {
+      currentSvgTab = tabId;
+      renderSection('sec-9');
+    }
+
+    function selectSvgNode(nodeNum) {
+      const diagram = SVG_DIAGRAMS[currentSvgTab];
+      const node = diagram.nodes[nodeNum];
+      if (!node) return;
+
+      // Підсвітка активної точки в SVG
+      document.querySelectorAll('.svg-hotspot').forEach(el => el.classList.remove('active'));
+      const activeEl = document.getElementById(`hotspot-${nodeNum}`);
+      if (activeEl) activeEl.classList.add('active');
+
+      document.getElementById('svgNodeInfo').innerHTML = `
+        <h3 class="font-bold text-lg text-slate-900 dark:text-white mb-2">${node.title}</h3>
+        <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${node.desc}</p>
+      `;
+
+      document.getElementById('svgNodeButtons').innerHTML = Object.keys(diagram.nodes).map(k => `
+        <button onclick="selectSvgNode(${k})" class="w-8 h-8 rounded-lg font-mono text-xs font-bold transition-colors ${
+          Number(k) === Number(nodeNum)
+            ? 'bg-fire-500 text-white'
+            : 'bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-slate-300 hover:bg-fire-500/20'
+        }">${k}</button>
+      `).join('');
+    }
+
+    function hotspotSvg(num, x, y) {
+      return `
+        <g id="hotspot-${num}" class="svg-hotspot" onclick="selectSvgNode(${num})">
+          <circle class="outer-ring" cx="${x}" cy="${y}" r="12" fill="#E86A24" stroke="#ffffff" stroke-width="2" />
+          <text x="${x}" y="${y + 4}" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="bold" font-family="JetBrains Mono, monospace">${num}</text>
+        </g>
+      `;
+    }
+
+    function getSvgMarkup(tab) {
+      if (tab === 'box') {
+        return `
+          <svg viewBox="0 0 420 380" class="w-full h-auto select-none">
+            <!-- Стіна і стеля -->
+            <rect x="20" y="15" width="380" height="14" fill="#334155" />
+            <rect x="20" y="29" width="24" height="320" fill="#334155" />
+            <!-- Підлога / Фундамент -->
+            <rect x="20" y="349" width="380" height="18" fill="#475569" />
+            <!-- Силікат кальцію (пристінна ізоляція та короб) -->
+            <rect x="44" y="29" width="14" height="320" fill="#CBD5E1" stroke="#64748B" stroke-width="1"/>
+            <rect x="245" y="29" width="14" height="320" fill="#CBD5E1" stroke="#64748B" stroke-width="1"/>
+            <!-- Відсічка декомпресійної камери -->
+            <rect x="58" y="88" width="187" height="12" fill="#CBD5E1" stroke="#64748B" stroke-width="1"/>
+            <text x="150" y="64" text-anchor="middle" fill="#94A3B8" font-size="10" font-family="Inter">Декомпресійна камера (300-400 мм)</text>
+            <!-- Димохід -->
+            <rect x="132" y="15" width="32" height="165" fill="#64748B" stroke="#94A3B8" stroke-width="1.5"/>
+            <!-- Топка -->
+            <rect x="82" y="180" width="140" height="105" rx="4" fill="#1E293B" stroke="#F59E0B" stroke-width="2"/>
+            <rect x="98" y="196" width="108" height="62" rx="2" fill="#0F172A" stroke="#E86A24" stroke-width="1.5"/>
+            <path d="M140 248 Q152 215 164 248 Q152 238 140 248 Z" fill="#F59E0B"/>
+            <!-- Підставка топки -->
+            <line x1="95" y1="285" x2="95" y2="349" stroke="#94A3B8" stroke-width="3"/>
+            <line x1="208" y1="285" x2="208" y2="349" stroke="#94A3B8" stroke-width="3"/>
+            <!-- Приплив повітря -->
+            <path d="M20 328 L148 328 L148 285" fill="none" stroke="#38BDF8" stroke-width="8" stroke-linejoin="round"/>
+            <!-- Решітки -->
+            <rect x="243" y="302" width="18" height="28" fill="#38BDF8" opacity="0.85"/>
+            <rect x="243" y="112" width="18" height="36" fill="#EF4444" opacity="0.85"/>
+            <rect x="243" y="46" width="18" height="20" fill="#F59E0B" opacity="0.85"/>
+            <!-- Стрілки конвекції -->
+            <path d="M280 316 L265 316" stroke="#38BDF8" stroke-width="2" marker-end="url(#arrowBlue)"/>
+            <path d="M265 130 L285 130" stroke="#EF4444" stroke-width="2"/>
+            <!-- Точки інтересу -->
+            ${hotspotSvg(1, 310, 355)}
+            ${hotspotSvg(2, 115, 328)}
+            ${hotspotSvg(3, 252, 316)}
+            ${hotspotSvg(4, 152, 232)}
+            ${hotspotSvg(5, 51, 180)}
+            ${hotspotSvg(6, 252, 130)}
+            ${hotspotSvg(7, 252, 56)}
+            ${hotspotSvg(8, 148, 138)}
+          </svg>
+        `;
+      }
+
+      if (tab === 'roof') {
+        return `
+          <svg viewBox="0 0 420 260" class="w-full h-auto select-none">
+            <!-- Дах -->
+            <polygon points="30,220 140,85 390,220" fill="#1E293B" stroke="#64748B" stroke-width="2"/>
+            <!-- Горизонталь коника -->
+            <line x1="140" y1="85" x2="395" y2="85" stroke="#94A3B8" stroke-width="1" stroke-dasharray="4 4"/>
+            <!-- Лінія 10 градусів -->
+            <line x1="140" y1="85" x2="395" y2="132" stroke="#F59E0B" stroke-width="1.5" stroke-dasharray="6 4"/>
+            <text x="345" y="114" fill="#F59E0B" font-size="10" font-family="JetBrains Mono">10°</text>
+            <!-- Зони -->
+            <line x1="205" y1="40" x2="205" y2="220" stroke="#475569" stroke-dasharray="3 3"/>
+            <line x1="295" y1="40" x2="295" y2="220" stroke="#475569" stroke-dasharray="3 3"/>
+            <text x="172" y="242" text-anchor="middle" fill="#94A3B8" font-size="10" font-family="JetBrains Mono">&lt; 1.5 м</text>
+            <text x="250" y="242" text-anchor="middle" fill="#94A3B8" font-size="10" font-family="JetBrains Mono">1.5 - 3 м</text>
+            <text x="345" y="242" text-anchor="middle" fill="#94A3B8" font-size="10" font-family="JetBrains Mono">&gt; 3 м</text>
+            <!-- Димоходи -->
+            <rect x="166" y="45" width="16" height="62" fill="#CBD5E1" stroke="#E86A24" stroke-width="1.5"/>
+            <rect x="242" y="85" width="16" height="62" fill="#CBD5E1" stroke="#E86A24" stroke-width="1.5"/>
+            <rect x="336" y="122" width="16" height="68" fill="#CBD5E1" stroke="#E86A24" stroke-width="1.5"/>
+            <!-- Точки -->
+            ${hotspotSvg(1, 174, 45)}
+            ${hotspotSvg(2, 250, 85)}
+            ${hotspotSvg(3, 344, 122)}
+            ${hotspotSvg(4, 305, 114)}
+          </svg>
+        `;
+      }
+
+      return `
+        <svg viewBox="0 0 420 280" class="w-full h-auto select-none">
+          <!-- Дерев'яні балки перекриття -->
+          <rect x="20" y="95" width="90" height="90" fill="#78350F" stroke="#B45309" stroke-width="2"/>
+          <rect x="310" y="95" width="90" height="90" fill="#78350F" stroke="#B45309" stroke-width="2"/>
+          <text x="65" y="144" text-anchor="middle" fill="#FDE68A" font-size="10" font-family="Inter">Дерев'яна балка</text>
+          <text x="355" y="144" text-anchor="middle" fill="#FDE68A" font-size="10" font-family="Inter">Дерев'яна балка</text>
+          <!-- Короб ППУ (силікат кальцію) -->
+          <rect x="110" y="85" width="200" height="110" fill="#334155" stroke="#CBD5E1" stroke-width="6"/>
+          <!-- Наповнення ватою -->
+          <rect x="116" y="91" width="60" height="98" fill="#F59E0B" opacity="0.25"/>
+          <rect x="244" y="91" width="60" height="98" fill="#F59E0B" opacity="0.25"/>
+          <!-- Сендвіч-димохід -->
+          <rect x="176" y="20" width="68" height="240" fill="#94A3B8" stroke="#E2E8F0" stroke-width="1.5"/>
+          <rect x="192" y="20" width="36" height="240" fill="#1E293B" stroke="#E86A24" stroke-width="1.5"/>
+          <!-- Розмірна лінія безпечної відстані -->
+          <line x1="110" y1="225" x2="192" y2="225" stroke="#38BDF8" stroke-width="1.5"/>
+          <text x="151" y="242" text-anchor="middle" fill="#38BDF8" font-size="10" font-family="JetBrains Mono">мін. 380 мм</text>
+          <!-- Точки -->
+          ${hotspotSvg(1, 210, 55)}
+          ${hotspotSvg(2, 113, 140)}
+          ${hotspotSvg(3, 274, 140)}
+          ${hotspotSvg(4, 151, 225)}
+        </svg>
+      `;
+    }
+
+    // =========================================================================
+    // 11. БАЗА НОТАТОК МАЙСТРА (РОЗДІЛ 10)
+    // =========================================================================
+    function renderNotes() {
+      const tags = ['Всі', 'Монтаж', 'Проєктування', 'Облицювання', 'Димоходи', 'Безпека'];
+      const filterBox = document.getElementById('noteTagFilters');
+      if (filterBox) {
+        filterBox.innerHTML = tags.map(t => `
+          <button onclick="filterNotes('${t}')" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors ${
+            currentNoteFilter === t
+              ? 'bg-fire-500 text-white'
+              : 'bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-white/10'
+          }">${t}</button>
+        `).join('');
+      }
+
+      const listBox = document.getElementById('notesList');
+      if (!listBox) return;
+
+      const filtered = currentNoteFilter === 'Всі'
+        ? notesData
+        : notesData.filter(n => n.tag === currentNoteFilter);
+
+      if (filtered.length === 0) {
+        listBox.innerHTML = `<div class="p-8 text-center text-sm text-slate-500 bg-white dark:bg-[#17191E] rounded-2xl border border-slate-200 dark:border-white/10">У цій категорії ще немає записів.</div>`;
+        return;
+      }
+
+      listBox.innerHTML = filtered.map(n => `
+        <article class="p-5 rounded-2xl bg-white dark:bg-[#17191E] border border-slate-200 dark:border-white/10 shadow-xs">
+          <div class="flex items-start justify-between gap-3 mb-2">
+            <div>
+              <span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-mono font-semibold bg-fire-500/10 text-fire-600 dark:text-fire-400 mb-1">${n.tag}</span>
+              <h3 class="font-bold text-base text-slate-900 dark:text-white">${n.title}</h3>
+            </div>
+            <button onclick="deleteNote('${n.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-500/10 transition-colors" title="Видалити запис">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+            </button>
+          </div>
+          <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed whitespace-pre-line">${n.content}</p>
+          <div class="mt-3 text-[11px] font-mono text-slate-400">Додано: ${n.date}</div>
+        </article>
+      `).join('');
+    }
+
+    function addNote(e) {
+      e.preventDefault();
+      const title = document.getElementById('noteTitle').value.trim();
+      const tag = document.getElementById('noteTag').value;
+      const content = document.getElementById('noteContent').value.trim();
+      if (!title || !content) return;
+
+      const newNote = {
+        id: 'note-' + Date.now(),
+        title,
+        tag,
+        date: new Date().toISOString().slice(0, 10),
+        content
+      };
+
+      notesData.unshift(newNote);
+      localStorage.setItem('dv_pro_notes', JSON.stringify(notesData));
+      document.getElementById('noteForm').reset();
+      currentNoteFilter = 'Всі';
+      renderNotes();
+      showToast('Нотатку збережено');
+    }
+
+    function deleteNote(id) {
+      notesData = notesData.filter(n => n.id !== id);
+      localStorage.setItem('dv_pro_notes', JSON.stringify(notesData));
+      renderNotes();
+      showToast('Запис видалено');
+    }
+
+    function filterNotes(tag) {
+      currentNoteFilter = tag;
+      renderNotes();
+    }
+
+    function exportNotesJson() {
+      const blob = new Blob([JSON.stringify(notesData, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'dobryi_vohnyk_pro_notes.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Експортовано у JSON');
+    }
+
+    // Старт застосунку
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
